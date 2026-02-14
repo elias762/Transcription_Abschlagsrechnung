@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christian Intelligenz Transkription 😉</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .page-wrap {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding-top: 40px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.6rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+
+        .record-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .record-btn {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: none;
+            background: #e63946;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.35);
+        }
+
+        .record-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .record-btn:active {
+            transform: scale(0.97);
+        }
+
+        .record-btn.recording {
+            animation: pulse 1.2s ease-in-out infinite;
+            background: #c1121f;
+        }
+
+        .record-btn svg {
+            width: 40px;
+            height: 40px;
+            fill: currentColor;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.5); }
+            50% { box-shadow: 0 0 0 20px rgba(230, 57, 70, 0); }
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: #666;
+            min-height: 1.4em;
+        }
+
+        .status.error {
+            color: #e63946;
+        }
+
+        .loader {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #457b9d;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-area {
+            display: none;
+        }
+
+        .result-area.visible {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .result-header h2 {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .copy-btn, .save-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            color: #fff;
+        }
+
+        .copy-btn {
+            background: #457b9d;
+        }
+
+        .copy-btn:hover {
+            background: #1d3557;
+        }
+
+        .save-btn {
+            background: #2a9d8f;
+        }
+
+        .save-btn:hover {
+            background: #21867a;
+        }
+
+        .save-btn:disabled {
+            background: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+        .transcript-box {
+            width: 100%;
+            min-height: 160px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .transcript-box:focus {
+            outline: none;
+            border-color: #457b9d;
+        }
+
+        /* Saved transcriptions section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .export-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            background: #457b9d;
+            color: #fff;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .export-btn:hover {
+            background: #1d3557;
+        }
+
+        .transcripts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transcript-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 14px;
+            position: relative;
+        }
+
+        .transcript-card .card-meta {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
+            padding: 4px;
+            transition: color 0.15s;
+        }
+
+        .delete-btn:hover {
+            color: #e63946;
+        }
+
+        .transcript-card .card-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .no-transcripts {
+            color: #999;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <div class="container">
+            <h1>Christian Intelligenz Transkription 😉</h1>
+            <p class="subtitle">Abschlagsrechnung / Rechnungsprüfung</p>
+
+            <div class="record-area">
+                <button class="record-btn" id="recordBtn" title="Aufnahme starten / stoppen">
+                    <svg id="micIcon" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-1-9a1 1 0 1 1 2 0v6a1 1 0 1 1-2 0V5z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
+                    <svg id="stopIcon" style="display:none" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+                <div class="loader" id="loader"></div>
+                <p class="status" id="status">Klicken Sie den Button, um die Aufnahme zu starten.</p>
+            </div>
+
+            <div class="result-area" id="resultArea">
+                <div class="result-header">
+                    <h2>Transkription</h2>
+                    <div class="btn-group">
+                        <button class="copy-btn" id="copyBtn">Kopieren</button>
+                        <button class="save-btn" id="saveBtn">Speichern</button>
+                    </div>
+                </div>
+                <textarea class="transcript-box" id="transcript"></textarea>
+            </div>
+        </div>
+
+        <div class="container transcripts-section" id="transcriptsSection">
+            <div class="section-header">
+                <h2>Gespeicherte Transkriptionen</h2>
+                <button class="export-btn" id="exportBtn">Export (.txt)</button>
+            </div>
+            <div class="transcripts-list" id="transcriptsList">
+                <p class="no-transcripts">Noch keine Transkriptionen gespeichert.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const OPENAI_API_KEY = '{{ openai_api_key }}';
+
+        const recordBtn = document.getElementById('recordBtn');
+        const micIcon = document.getElementById('micIcon');
+        const stopIcon = document.getElementById('stopIcon');
+        const status = document.getElementById('status');
+        const loader = document.getElementById('loader');
+        const resultArea = document.getElementById('resultArea');
+        const transcript = document.getElementById('transcript');
+        const copyBtn = document.getElementById('copyBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const transcriptsList = document.getElementById('transcriptsList');
+
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recording = false;
+        let speechRecognition = null;
+
+        // Web Speech API setup (live preview)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const speechApiAvailable = !!SpeechRecognition;
+
+        recordBtn.addEventListener('click', async () => {
+            if (recording) {
+                stopRecording();
+            } else {
+                await startRecording();
+            }
+        });
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.addEventListener('dataavailable', e => {
+                    audioChunks.push(e.data);
+                });
+
+                mediaRecorder.addEventListener('stop', () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+                    sendAudio(blob);
+                });
+
+                mediaRecorder.start();
+                recording = true;
+                recordBtn.classList.add('recording');
+                micIcon.style.display = 'none';
+                stopIcon.style.display = 'block';
+                status.textContent = 'Aufnahme laeuft... Klicken Sie erneut zum Stoppen.';
+                status.classList.remove('error');
+
+                // Start live speech recognition in parallel
+                if (speechApiAvailable) {
+                    startSpeechRecognition();
+                }
+            } catch (err) {
+                status.textContent = 'Mikrofon-Zugriff verweigert. Bitte erlauben Sie den Zugriff.';
+                status.classList.add('error');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            stopSpeechRecognition();
+            recording = false;
+            recordBtn.classList.remove('recording');
+            micIcon.style.display = 'block';
+            stopIcon.style.display = 'none';
+            status.textContent = 'Transkription wird verarbeitet...';
+        }
+
+        function startSpeechRecognition() {
+            speechRecognition = new SpeechRecognition();
+            speechRecognition.lang = 'de-DE';
+            speechRecognition.interimResults = true;
+            speechRecognition.continuous = true;
+
+            let finalTranscript = '';
+
+            speechRecognition.addEventListener('result', (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    if (result.isFinal) {
+                        finalTranscript += result[0].transcript + ' ';
+                    } else {
+                        interimTranscript += result[0].transcript;
+                    }
+                }
+                transcript.value = (finalTranscript + interimTranscript).trim();
+                resultArea.classList.add('visible');
+            });
+
+            speechRecognition.addEventListener('error', (event) => {
+                // Silently ignore errors - Whisper will provide the final result
+                console.log('SpeechRecognition error:', event.error);
+            });
+
+            // Restart on end if still recording (browser may stop after silence)
+            speechRecognition.addEventListener('end', () => {
+                if (recording) {
+                    try {
+                        speechRecognition.start();
+                    } catch (e) {
+                        // Ignore - already started or stopped
+                    }
+                }
+            });
+
+            try {
+                speechRecognition.start();
+                // Show textarea immediately for live preview
+                resultArea.classList.add('visible');
+                transcript.value = '';
+            } catch (e) {
+                console.log('SpeechRecognition start failed:', e);
+            }
+        }
+
+        function stopSpeechRecognition() {
+            if (speechRecognition) {
+                try {
+                    speechRecognition.abort();
+                } catch (e) {
+                    // Ignore
+                }
+                speechRecognition = null;
+            }
+        }
+
+        async function sendAudio(blob) {
+            const hasLiveText = transcript.value.trim().length > 0;
+
+            if (!OPENAI_API_KEY) {
+                // Kein API Key - Live-Vorschau behalten
+                status.textContent = hasLiveText
+                    ? 'Transkription abgeschlossen. Text kann bearbeitet werden.'
+                    : 'Kein API-Key konfiguriert.';
+                if (!hasLiveText) status.classList.add('error');
+                return;
+            }
+
+            loader.classList.add('active');
+            recordBtn.disabled = true;
+            status.textContent = 'Whisper-Transkription wird verarbeitet...';
+
+            const formData = new FormData();
+            const ext = blob.type.includes('webm') ? 'webm' : 'wav';
+            formData.append('file', blob, `recording.${ext}`);
+            formData.append('model', 'whisper-1');
+            formData.append('language', 'de');
+
+            try {
+                const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + OPENAI_API_KEY },
+                    body: formData,
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    // Whisper fehlgeschlagen - Live-Text behalten falls vorhanden
+                    if (!hasLiveText) {
+                        status.textContent = 'Fehler: ' + (data.error.message || data.error);
+                        status.classList.add('error');
+                    } else {
+                        status.textContent = 'Transkription abgeschlossen. Text kann bearbeitet werden.';
+                        status.classList.remove('error');
+                    }
+                } else {
+                    status.textContent = 'Transkription abgeschlossen. Text kann bearbeitet werden.';
+                    status.classList.remove('error');
+                    transcript.value = data.text;
+                    resultArea.classList.add('visible');
+                }
+            } catch (err) {
+                if (!hasLiveText) {
+                    status.textContent = 'Netzwerkfehler. Bitte versuchen Sie es erneut.';
+                    status.classList.add('error');
+                } else {
+                    status.textContent = 'Transkription abgeschlossen. Text kann bearbeitet werden.';
+                    status.classList.remove('error');
+                }
+            } finally {
+                loader.classList.remove('active');
+                recordBtn.disabled = false;
+            }
+        }
+
+        copyBtn.addEventListener('click', () => {
+            transcript.select();
+            navigator.clipboard.writeText(transcript.value).then(() => {
+                copyBtn.textContent = 'Kopiert!';
+                setTimeout(() => { copyBtn.textContent = 'Kopieren'; }, 2000);
+            });
+        });
+
+        // localStorage helpers
+        const STORAGE_KEY = 'transkriptionen';
+
+        function getTranscripts() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch { return []; }
+        }
+
+        function saveToStorage(text) {
+            const transcripts = getTranscripts();
+            transcripts.unshift({
+                id: Date.now(),
+                text: text,
+                created_at: new Date().toISOString()
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(transcripts));
+        }
+
+        // Save button
+        saveBtn.addEventListener('click', () => {
+            const text = transcript.value.trim();
+            if (!text) {
+                status.textContent = 'Kein Text zum Speichern vorhanden.';
+                status.classList.add('error');
+                return;
+            }
+            saveToStorage(text);
+            status.textContent = 'Transkription gespeichert!';
+            status.classList.remove('error');
+            renderTranscripts();
+        });
+
+        function deleteTranscript(id) {
+            const transcripts = getTranscripts().filter(t => t.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(transcripts));
+            renderTranscripts();
+        }
+
+        // Render saved transcriptions
+        function renderTranscripts() {
+            const data = getTranscripts();
+            if (data.length > 0) {
+                transcriptsList.innerHTML = data.map(t => {
+                    const date = new Date(t.created_at);
+                    const formatted = date.toLocaleDateString('de-DE', {
+                        day: '2-digit', month: '2-digit', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                    const escaped = t.text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    return `<div class="transcript-card">
+                        <button class="delete-btn" onclick="deleteTranscript(${t.id})" title="Loeschen">&times;</button>
+                        <div class="card-meta">${formatted}</div>
+                        <div class="card-text">${escaped}</div>
+                    </div>`;
+                }).join('');
+            } else {
+                transcriptsList.innerHTML = '<p class="no-transcripts">Noch keine Transkriptionen gespeichert.</p>';
+            }
+        }
+
+        // Text Export (client-side from localStorage)
+        const exportBtn = document.getElementById('exportBtn');
+        exportBtn.addEventListener('click', () => {
+            const data = getTranscripts();
+            if (data.length === 0) {
+                status.textContent = 'Keine Transkriptionen zum Exportieren vorhanden.';
+                status.classList.add('error');
+                return;
+            }
+
+            const lines = data.map(t => {
+                const date = new Date(t.created_at);
+                const formatted = date.toLocaleDateString('de-DE', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                return formatted + '\n' + t.text;
+            });
+
+            const content = lines.join('\n\n---\n\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'transkriptionen.txt';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        // Load on page start
+        renderTranscripts();
+    </script>
+</body>
+</html>
